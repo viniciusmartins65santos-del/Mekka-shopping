@@ -7,11 +7,12 @@ cadastro.addEventListener("submit", function (evento) {
     evento.preventDefault();
     const senha = document.getElementById("senha");
     const confirmar = document.getElementById("confirmarsenha");
-    confirmar.setCustomValidity("");
-    if (senha.value !== confirmar.value) {
-        confirmar.setCustomValidity("As senhas precisam ser iguais.");
-    }
     if (!validarFormulario(cadastro, "retorno-cadastro")) {
+        return;
+    }
+    if (senha.value !== confirmar.value) {
+        mostrarMensagem("retorno-cadastro", "As senhas precisam ser iguais.", true);
+        confirmar.focus();
         return;
     }
     const perfil = {

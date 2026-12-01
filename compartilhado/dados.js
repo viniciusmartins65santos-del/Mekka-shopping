@@ -73,25 +73,54 @@ const produtos = [
     }
 ];
 
-function lerAnuncios() {
-    try {
-        const anuncios = JSON.parse(localStorage.getItem("mekkaAnuncios")) || [];
-        if (!Array.isArray(anuncios)) {
-            return [];
+function anuncioCompleto(anuncio) {
+    if (!anuncio || typeof anuncio !== "object") {
+        return false;
+    }
+
+    const camposTexto = ["id", "nome", "marca", "categoria", "cidade", "uf", "condicao", "descricao", "imagem"];
+    for (let i = 0; i < camposTexto.length; i++) {
+        const campo = camposTexto[i];
+        if (typeof anuncio[campo] !== "string") {
+            return false;
         }
-        return anuncios.filter(function (anuncio) {
-            return anuncio && typeof anuncio.id === "string" && typeof anuncio.nome === "string"
-                && typeof anuncio.marca === "string" && typeof anuncio.categoria === "string"
-                && typeof anuncio.cidade === "string" && typeof anuncio.uf === "string"
-                && typeof anuncio.condicao === "string" && typeof anuncio.descricao === "string"
-                && typeof anuncio.imagem === "string" && Number.isFinite(anuncio.preco)
-                && Number.isFinite(anuncio.ano);
-        });
-    } catch {
+    }
+
+    if (!Number.isFinite(anuncio.preco) || !Number.isFinite(anuncio.ano)) {
+        return false;
+    }
+
+    return true;
+}
+
+function lerAnuncios() {
+    const registro = localStorage.getItem("mekkaAnuncios");
+    if (registro === null) {
         return [];
     }
+
+    const anuncios = JSON.parse(registro);
+    if (!Array.isArray(anuncios)) {
+        throw new Error("Formato de anúncios inválido.");
+    }
+    return anuncios;
 }
 
 function obterProdutos() {
-    return produtos.concat(lerAnuncios());
+    const lista = [];
+    for (let i = 0; i < produtos.length; i++) {
+        lista.push(produtos[i]);
+    }
+
+    try {
+        const anuncios = lerAnuncios();
+        for (let i = 0; i < anuncios.length; i++) {
+            if (anuncioCompleto(anuncios[i])) {
+                lista.push(anuncios[i]);
+            }
+        }
+    } catch {
+        return lista;
+    }
+    return lista;
 }

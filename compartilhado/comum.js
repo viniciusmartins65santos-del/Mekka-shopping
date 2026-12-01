@@ -2,26 +2,32 @@ function formatarPreco(valor) {
     return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function mostrarMensagem(id, texto, erro = false) {
+function mostrarMensagem(id, texto, erro) {
     const mensagem = document.getElementById(id);
     mensagem.textContent = texto;
     mensagem.hidden = false;
-    mensagem.classList.toggle("erro", erro);
+    if (erro) {
+        mensagem.classList.add("erro");
+    } else {
+        mensagem.classList.remove("erro");
+    }
 }
 
 function validarFormulario(formulario, retorno) {
     const campos = formulario.querySelectorAll('input[type="text"], input[type="email"], textarea');
-    campos.forEach(function (campo) {
+    for (let i = 0; i < campos.length; i++) {
+        const campo = campos[i];
         campo.value = campo.value.trim();
-        campo.setCustomValidity("");
-        if (campo.value && campo.minLength > 0 && campo.value.length < campo.minLength) {
-            campo.setCustomValidity("Preencha pelo menos " + campo.minLength + " caracteres.");
+        if (campo.required && campo.value === "") {
+            mostrarMensagem(retorno, "Preencha o campo " + campo.labels[0].textContent + ".", true);
+            campo.focus();
+            return false;
         }
-    });
-    if (!formulario.checkValidity()) {
-        mostrarMensagem(retorno, "Confira os campos destacados e preencha as informações solicitadas.", true);
-        formulario.reportValidity();
-        return false;
+        if (campo.value !== "" && campo.value.length < campo.minLength) {
+            mostrarMensagem(retorno, "Preencha pelo menos " + campo.minLength + " caracteres no campo " + campo.labels[0].textContent + ".", true);
+            campo.focus();
+            return false;
+        }
     }
     return true;
 }
@@ -64,10 +70,12 @@ document.getElementById("sair").addEventListener("click", function () {
     }
 });
 
-document.querySelectorAll("input, textarea").forEach(function (campo) {
-    campo.addEventListener("input", function () {
-        campo.setCustomValidity("");
-    });
-});
-
 atualizarCabecalho();
+
+function carregarFoto(imagem, caminho) {
+    const padrao = "../produtos/sem-imagem.svg";
+    imagem.addEventListener("error", function () {
+        if (imagem.getAttribute("src") !== padrao) imagem.src = padrao;
+    }, { once: true });
+    imagem.src = caminho || padrao;
+}

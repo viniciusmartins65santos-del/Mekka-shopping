@@ -1,8 +1,14 @@
 const parametrosProduto = new URLSearchParams(window.location.search);
 const idProduto = parametrosProduto.get("id");
-const produtoSelecionado = obterProdutos().find(function (produto) {
-    return produto.id === idProduto;
-});
+const produtosDisponiveis = obterProdutos();
+let produtoSelecionado = null;
+
+for (let i = 0; i < produtosDisponiveis.length; i++) {
+    if (produtosDisponiveis[i].id === idProduto) {
+        produtoSelecionado = produtosDisponiveis[i];
+        break;
+    }
+}
 
 if (!produtoSelecionado) {
     document.getElementById("titulo-produto").textContent = "Equipamento não encontrado";
@@ -11,7 +17,7 @@ if (!produtoSelecionado) {
     document.title = produtoSelecionado.nome + " | Mekka Shopping";
     document.getElementById("detalhes-produto").hidden = false;
     document.getElementById("titulo-produto").textContent = produtoSelecionado.nome;
-    document.getElementById("foto-produto").src = produtoSelecionado.imagem;
+    carregarFoto(document.getElementById("foto-produto"), produtoSelecionado.imagem);
     document.getElementById("foto-produto").alt = produtoSelecionado.nome;
     document.getElementById("preco-produto").textContent = formatarPreco(produtoSelecionado.preco);
     document.getElementById("local-produto").textContent = produtoSelecionado.cidade + " / " + produtoSelecionado.uf;

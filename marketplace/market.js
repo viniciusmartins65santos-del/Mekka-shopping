@@ -1,22 +1,58 @@
 function normalizarTexto(texto) {
-    return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const comAcento = "áàâãäåéèêëíìîïóòôõöúùûüçñýÿ";
+    const semAcento = "aaaaaaeeeeiiiiooooouuuucnyy";
+    texto = texto.toLowerCase();
+    let resultado = "";
+    for (let i = 0; i < texto.length; i++) {
+        let letra = texto[i];
+        for (let j = 0; j < comAcento.length; j++) {
+            if (letra === comAcento[j]) {
+                letra = semAcento[j];
+            }
+        }
+        resultado = resultado + letra;
+    }
+    return resultado;
+}
+
+function compararNomes(a, b) {
+    return a.localeCompare(b, "pt-BR");
+}
+
+function compararMenorPreco(a, b) {
+    return a.preco - b.preco;
+}
+
+function compararMaiorPreco(a, b) {
+    return b.preco - a.preco;
+}
+
+function compararAno(a, b) {
+    return b.ano - a.ano;
 }
 
 function preencherOpcoes(id, valores) {
     const select = document.getElementById(id);
     const opcoes = [];
-    valores.forEach(function (valor) {
-        if (!opcoes.includes(valor)) {
+    for (let i = 0; i < valores.length; i++) {
+        const valor = valores[i];
+        let repetido = false;
+        for (let j = 0; j < opcoes.length; j++) {
+            if (opcoes[j] === valor) {
+                repetido = true;
+            }
+        }
+        if (!repetido) {
             opcoes.push(valor);
         }
-    });
-    opcoes.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
-    opcoes.forEach(function (valor) {
+    }
+    opcoes.sort(compararNomes);
+    for (let i = 0; i < opcoes.length; i++) {
         const opcao = document.createElement("option");
-        opcao.value = valor;
-        opcao.textContent = valor;
+        opcao.value = opcoes[i];
+        opcao.textContent = opcoes[i];
         select.appendChild(opcao);
-    });
+    }
 }
 
 const todosProdutos = obterProdutos();
@@ -30,54 +66,109 @@ function filtrarProdutos() {
     const localizacao = document.getElementById("localizacao").value;
     const minimo = Number(document.getElementById("preco-minimo").value);
     const campoMaximo = document.getElementById("preco-maximo");
-    const maximo = campoMaximo.value === "" ? Infinity : Number(campoMaximo.value);
+    const maximo = Number(campoMaximo.value);
+    const ano = document.getElementById("ano").value;
+    const uf = document.getElementById("uf").value;
     const ordem = document.getElementById("ordenacao").value;
     document.getElementById("erro-filtros").hidden = true;
 
-    if (minimo > maximo) {
+    if (campoMaximo.value !== "" && minimo > maximo) {
         mostrarMensagem("erro-filtros", "O preço mínimo não pode ser maior que o máximo.", true);
         return;
     }
 
-    const resultado = todosProdutos.filter(function (produto) {
+    const resultado = [];
+    for (let i = 0; i < todosProdutos.length; i++) {
+        const produto = todosProdutos[i];
         const texto = normalizarTexto(produto.nome + " " + produto.marca + " " + produto.categoria);
         const local = produto.cidade + " / " + produto.uf;
-        return texto.includes(busca)
-            && (categoria === "" || produto.categoria === categoria)
-            && (marca === "" || produto.marca === marca)
-            && (condicao === "" || produto.condicao === condicao)
-            && (localizacao === "" || local === localizacao)
-            && produto.preco >= minimo && produto.preco <= maximo;
-    });
+        let corresponde = true;
+        if (texto.indexOf(busca) === -1) {
+            corresponde = false;
+        }
+        if (categoria !== "" && produto.categoria !== categoria) {
+            corresponde = false;
+        }
+        if (marca !== "" && produto.marca !== marca) {
+            corresponde = false;
+        }
+        if (condicao !== "" && produto.condicao !== condicao) {
+            corresponde = false;
+        }
+        if (localizacao !== "" && local !== localizacao) {
+            corresponde = false;
+        }
+        if (ano !== "" && String(produto.ano) !== ano) {
+            corresponde = false;
+        }
+        if (uf !== "" && produto.uf !== uf) {
+            corresponde = false;
+        }
+        if (produto.preco < minimo) {
+            corresponde = false;
+        }
+        if (campoMaximo.value !== "" && produto.preco > maximo) {
+            corresponde = false;
+        }
+        if (corresponde) {
+            resultado.push(produto);
+        }
+    }
 
     if (ordem === "menor") {
-        resultado.sort(function (a, b) { return a.preco - b.preco; });
+        resultado.sort(compararMenorPreco);
     } else if (ordem === "maior") {
-        resultado.sort(function (a, b) { return b.preco - a.preco; });
+        resultado.sort(compararMaiorPreco);
     } else if (ordem === "ano") {
-        resultado.sort(function (a, b) { return b.ano - a.ano; });
+        resultado.sort(compararAno);
     }
 
     mostrarProdutos(resultado, document.getElementById("lista-produtos"));
-    document.getElementById("quantidade").textContent = resultado.length + (resultado.length === 1 ? " equipamento encontrado" : " equipamentos encontrados");
+    let quantidade = resultado.length + " equipamentos encontrados";
+    if (resultado.length === 1) {
+        quantidade = "1 equipamento encontrado";
+    }
+    document.getElementById("quantidade").textContent = quantidade;
     document.getElementById("sem-resultados").hidden = resultado.length > 0;
 }
 
 if (filtros) {
-    preencherOpcoes("categoria", todosProdutos.map(function (produto) { return produto.categoria; }));
-    preencherOpcoes("marca", todosProdutos.map(function (produto) { return produto.marca; }));
-    preencherOpcoes("localizacao", todosProdutos.map(function (produto) { return produto.cidade + " / " + produto.uf; }));
+    const categorias = [];
+    const marcas = [];
+    const locais = [];
+    const anos = [];
+    const estados = [];
+    for (let i = 0; i < todosProdutos.length; i++) {
+        categorias.push(todosProdutos[i].categoria);
+        marcas.push(todosProdutos[i].marca);
+        locais.push(todosProdutos[i].cidade + " / " + todosProdutos[i].uf);
+        anos.push(String(todosProdutos[i].ano));
+        estados.push(todosProdutos[i].uf);
+    }
+    preencherOpcoes("categoria", categorias);
+    preencherOpcoes("marca", marcas);
+    preencherOpcoes("localizacao", locais);
+    preencherOpcoes("ano", anos);
+    preencherOpcoes("uf", estados);
     const parametros = new URLSearchParams(window.location.search);
-    document.getElementById("busca").value = parametros.get("busca") || "";
+    const buscaUrl = parametros.get("busca");
+    if (buscaUrl !== null) {
+        document.getElementById("busca").value = buscaUrl;
+    }
     filtros.addEventListener("submit", function (evento) {
         evento.preventDefault();
         filtrarProdutos();
     });
     filtros.addEventListener("reset", function (evento) {
         evento.preventDefault();
-        filtros.querySelectorAll("input, select").forEach(function (campo) {
-            campo.value = campo.id === "ordenacao" ? "padrao" : "";
-        });
+        const campos = filtros.querySelectorAll("input, select");
+        for (let i = 0; i < campos.length; i++) {
+            if (campos[i].id === "ordenacao") {
+                campos[i].value = "padrao";
+            } else {
+                campos[i].value = "";
+            }
+        }
         filtrarProdutos();
     });
     filtrarProdutos();

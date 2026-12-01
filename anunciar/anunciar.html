@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Monte um anúncio demonstrativo com imagem, características e preço do seu equipamento.">
+    <meta name="description" content="Monte um anúncio demonstrativo com características e preço do seu equipamento no Mekka Shopping.">
     <title>Anunciar equipamento | Mekka Shopping</title>
     <link rel="stylesheet" href="../compartilhado/estilos.css">
     <link rel="stylesheet" href="anunciar.css">
@@ -30,8 +30,8 @@
         <noscript><p class="aviso">Ative o JavaScript para pesquisar equipamentos e usar os formulários demonstrativos.</p></noscript>
 
         <header class="abertura"><p class="sobretitulo">DÊ UM NOVO DESTINO AO SEU EQUIPAMENTO</p><h1>Anunciar equipamento</h1><p>Preencha as informações para incluir seu equipamento no catálogo deste navegador.</p></header>
-        <p class="aviso">Demonstração acadêmica: o anúncio fica salvo somente neste navegador. Use informações e imagens fictícias.</p>
-        <form id="form-anuncio" class="painel formulario-anuncio" method="post" novalidate>
+        <p class="aviso">Demonstração acadêmica: o anúncio fica salvo somente neste navegador. Use informações fictícias.</p>
+        <form id="form-anuncio" class="painel formulario-anuncio" method="post">
             <fieldset><legend>Informações do equipamento</legend>
                 <p class="campo largura-total"><label for="nome">Nome do equipamento</label><input id="nome" type="text" required minlength="3" maxlength="90" placeholder="Ex.: Escavadeira Caterpillar 320"></p>
                 <p class="campo"><label for="categoria">Categoria</label><select id="categoria" required><option value="">Selecione uma categoria</option><option>Construção</option><option>Usinagem</option><option>Energia</option><option>Movimentação</option><option>Limpeza</option><option>Peças e manutenção</option></select></p>
@@ -44,7 +44,7 @@
                 <p class="campo largura-total"><label for="descricao">Descrição</label><textarea id="descricao" required minlength="20" maxlength="1500" placeholder="Descreva o uso, as características e o estado do equipamento."></textarea></p>
             </fieldset>
             <fieldset><legend>Imagem do anúncio</legend>
-                <p class="campo"><label for="imagem">Foto (opcional)</label><input id="imagem" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="ajuda-imagem"><small id="ajuda-imagem">JPG, PNG ou WebP de até 500 KB. Sem foto, usaremos uma imagem padrão.</small></p>
+                <p class="nota">Os novos anúncios usam a imagem padrão do projeto nesta demonstração.</p>
                 <figure class="previa"><img id="previa-imagem" src="../produtos/sem-imagem.svg" alt="Prévia da imagem do anúncio" width="450" height="300"><figcaption>Prévia do anúncio</figcaption></figure>
             </fieldset>
             <p id="retorno-anuncio" class="mensagem" role="status" aria-live="polite" hidden></p>
@@ -55,7 +55,7 @@
 
     <footer class="rodape">
         <p><strong>MEKKA SHOPPING</strong><br>Equipamentos que movimentam novos negócios.</p>
-        <nav aria-label="Links do rodapé"><a href="../marketplace/market.html">Explorar equipamentos</a><a href="../privacidade/privacidade.html">Privacidade e demonstração</a><a href="../cadastro/cadastro.html">Criar conta</a></nav>
+        <nav aria-label="Links do rodapé"><a href="https://github.com/viniciusmartins65santos-del/Mekka-shopping/issues">Contato com a equipe no GitHub</a><a href="../marketplace/market.html">Explorar equipamentos</a><a href="../privacidade/privacidade.html">Privacidade e demonstração</a><a href="../cadastro/cadastro.html">Criar conta</a></nav>
         <small>Projeto acadêmico · PUC-Campinas · 2026. Anúncios, preços e operações demonstrativos.</small>
     </footer>
 
